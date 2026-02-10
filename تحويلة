@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔄 محول الوحدات الذكي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #f72585;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--dark);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: var(--secondary);
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .converter-box {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .category-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .cat-btn {
+            background: var(--light);
+            border: 2px solid #ddd;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .cat-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .cat-btn.active {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+            color: white;
+        }
+        
+        .cat-btn i {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .conversion-area {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        .input-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        input, select {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 18px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .unit-value {
+            min-width: 120px;
+            background: var(--light);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .swap-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            transition: all 0.3s;
+        }
+        
+        .swap-btn:hover {
+            background: var(--secondary);
+            transform: rotate(180deg);
+        }
+        
+        .result-box {
+            background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .result-value {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .result-text {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .history-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+        
+        .history-item:hover {
+            background: var(--light);
+        }
+        
+        .clear-history {
+            background: var(--warning);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            float: left;
+        }
+        
+        .favorites {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .fav-btn {
+            background: var(--light);
+            border: 1px solid #ddd;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .fav-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .quick-convert {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .quick-item {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .quick-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            color: white;
+            padding: 20px;
+        }
+        
+        @media (max-width: 480px) {
+            .input-row {
+                flex-direction: column;
+            }
+            
+            .unit-value {
+                width: 100%;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-exchange-alt"></i> محول الوحدات الذكي</h1>
+            <p class="subtitle">تحويل بين أكثر من 50 وحدة قياس مختلفة في جميع المجالات</p>
+        </header>
+        
+        <div class="main-grid">
+            <div class="converter-box">
+                <h2><i class="fas fa-list"></i> فئات التحويل</h2>
+                <div class="category-buttons">
+                    <div class="cat-btn active" data-category="length">
+                        <i class="fas fa-ruler-combined"></i>
+                        <span>الطول</span>
+                    </div>
+                    <div class="cat-btn" data-category="weight">
+                        <i class="fas fa-weight-hanging"></i>
+                        <span>الكتلة</span>
+                    </div>
+                    <div class="cat-btn" data-category="temperature">
+                        <i class="fas fa-thermometer-half"></i>
+                        <span>درجة الحرارة</span>
+                    </div>
+                    <div class="cat-btn" data-category="area">
+                        <i class="fas fa-border-style"></i>
+                        <span>المساحة</span>
+                    </div>
+                    <div class="cat-btn" data-category="volume">
+                        <i class="fas fa-wine-bottle"></i>
+                        <span>الحجم</span>
+                    </div>
+                    <div class="cat-btn" data-category="speed">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>السرعة</span>
+                    </div>
+                    <div class="cat-btn" data-category="time">
+                        <i class="fas fa-clock"></i>
+                        <span>الوقت</span>
+                    </div>
+                    <div class="cat-btn" data-category="data">
+                        <i class="fas fa-database"></i>
+                        <span>البيانات</span>
+                    </div>
+                    <div class="cat-btn" data-category="currency">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <span>العملات</span>
+                    </div>
+                    <div class="cat-btn" data-category="energy">
+                        <i class="fas fa-bolt"></i>
+                        <span>الطاقة</span>
+                    </div>
+                </div>
+                
+                <div class="favorites">
+                    <h3><i class="fas fa-star"></i> التحويلات المفضلة</h3>
+                    <div id="favoritesList">
+                        <!-- المفضلات تضاف هنا -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="conversion-area">
+                <h2><i class="fas fa-sync-alt"></i> التحويل</h2>
+                
+                <div class="input-group">
+                    <div class="input-row">
+                        <input type="number" id="fromValue" value="1" step="any">
+                        <select id="fromUnit"></select>
+                        <div class="unit-value" id="fromUnitName">متر</div>
+                    </div>
+                    
+                    <button class="swap-btn" id="swapBtn">
+                        <i class="fas fa-exchange-alt"></i>
+                    </button>
+                    
+                    <div class="input-row">
+                        <input type="text" id="toValue" readonly>
+                        <select id="toUnit"></select>
+                        <div class="unit-value" id="toUnitName">قدم</div>
+                    </div>
+                </div>
+                
+                <div class="result-box">
+                    <div class="result-value" id="resultValue">3.28084</div>
+                    <div class="result-text" id="resultText">
+                        1 متر = 3.28084 قدم
+                    </div>
+                </div>
+                
+                <button class="btn" id="addFavorite" style="margin-top: 20px; background: var(--success); color: white; padding: 15px 30px; border-radius: 10px; border: none; cursor: pointer;">
+                    <i class="fas fa-star"></i> إضافة إلى المفضلة
+                </button>
+            </div>
+        </div>
+        
+        <div class="history-section">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2><i class="fas fa-history"></i> سجل التحويلات</h2>
+                <button class="clear-history" id="clearHistory">
+                    <i class="fas fa-trash"></i> مسح السجل
+                </button>
+            </div>
+            <div class="history-list" id="historyList">
+                <!-- السجل يضاف هنا -->
+            </div>
+        </div>
+        
+        <div class="quick-convert">
+            <div class="quick-item" data-quick="km-mile">
+                <h3>كم ↔ ميل</h3>
+                <p>10 كم = 6.214 ميل</p>
+            </div>
+            <div class="quick-item" data-quick="kg-pound">
+                <h3>كجم ↔ رطل</h3>
+                <p>1 كجم = 2.205 رطل</p>
+            </div>
+            <div class="quick-item" data-quick="liter-gallon">
+                <h3>لتر ↔ جالون</h3>
+                <p>1 لتر = 0.264 جالون</p>
+            </div>
+            <div class="quick-item" data-quick="celsius-fahrenheit">
+                <h3>مئوي ↔ فهرنهايت</h3>
+                <p>25°C = 77°F</p>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2024 محول الوحدات الذكي | تم التطوير بلغة HTML و JavaScript</p>
+            <p>تحويل دقيق للوحدات في جميع المجالات العلمية والحياتية</p>
+        </footer>
+    </div>
+
+    <script>
+        // قاعدة بيانات الوحدات
+        const unitsData = {
+            length: {
+                name: "الطول",
+                units: {
+                    meter: { name: "متر", factor: 1 },
+                    kilometer: { name: "كيلومتر", factor: 1000 },
+                    centimeter: { name: "سنتيمتر", factor: 0.01 },
+                    millimeter: { name: "ميلليمتر", factor: 0.001 },
+                    mile: { name: "ميل", factor: 1609.34 },
+                    yard: { name: "ياردة", factor: 0.9144 },
+                    foot: { name: "قدم", factor: 0.3048 },
+                    inch: { name: "بوصة", factor: 0.0254 }
+                }
+            },
+            weight: {
+                name: "الكتلة",
+                units: {
+                    kilogram: { name: "كيلوجرام", factor: 1 },
+                    gram: { name: "جرام", factor: 0.001 },
+                    milligram: { name: "مليجرام", factor: 0.000001 },
+                    pound: { name: "رطل", factor: 0.453592 },
+                    ounce: { name: "أوقية", factor: 0.0283495 },
+                    ton: { name: "طن", factor: 1000 }
+                }
+            },
+            temperature: {
+                name: "درجة الحرارة",
+                units: {
+                    celsius: { name: "مئوية", factor: 1 },
+                    fahrenheit: { name: "فهرنهايت", factor: 1 },
+                    kelvin: { name: "كلفن", factor: 1 }
+                },
+                convert: function(value, from, to) {
+                    if (from === to) return value;
+                    
+                    // تحويل إلى مئوية أولاً
+                    let celsius;
+                    if (from === 'celsius') celsius = value;
+                    else if (from === 'fahrenheit') celsius = (value - 32) * 5/9;
+                    else if (from === 'kelvin') celsius = value - 273.15;
+                    
+                    // تحويل من مئوية إلى الوحدة المطلوبة
+                    if (to === 'celsius') return celsius;
+                    else if (to === 'fahrenheit') return (celsius * 9/5) + 32;
+                    else if (to === 'kelvin') return celsius + 273.15;
+                }
+            },
+            area: {
+                name: "المساحة",
+                units: {
+                    squareMeter: { name: "متر مربع", factor: 1 },
+                    squareKilometer: { name: "كيلومتر مربع", factor: 1000000 },
+                    squareMile: { name: "ميل مربع", factor: 2589990 },
+                    acre: { name: "فدان", factor: 4046.86 },
+                    hectare: { name: "هكتار", factor: 10000 },
+                    squareFoot: { name: "قدم مربع", factor: 0.092903 }
+                }
+            },
+            volume: {
+                name: "الحجم",
+                units: {
+                    liter: { name: "لتر", factor: 1 },
+                    milliliter: { name: "مليلتر", factor: 0.001 },
+                    cubicMeter: { name: "متر مكعب", factor: 1000 },
+                    gallon: { name: "جالون", factor: 3.78541 },
+                    quart: { name: "كوارت", factor: 0.946353 },
+                    pint: { name: "باينت", factor: 0.473176 }
+                }
+            },
+            speed: {
+                name: "السرعة",
+                units: {
+                    kmh: { name: "كم/ساعة", factor: 1 },
+                    mph: { name: "ميل/ساعة", factor: 1.60934 },
+                    ms: { name: "متر/ثانية", factor: 3.6 },
+                    knot: { name: "عقدة", factor: 1.852 }
+                }
+            },
+            time: {
+                name: "الوقت",
+                units: {
+                    second: { name: "ثانية", factor: 1 },
+                    minute: { name: "دقيقة", factor: 60 },
+                    hour: { name: "ساعة", factor: 3600 },
+                    day: { name: "يوم", factor: 86400 },
+                    week: { name: "أسبوع", factor: 604800 },
+                    month: { name: "شهر", factor: 2592000 },
+                    year: { name: "سنة", factor: 31536000 }
+                }
+            },
+            data: {
+                name: "البيانات",
+                units: {
+                    bit: { name: "بت", factor: 1 },
+                    byte: { name: "بايت", factor: 8 },
+                    kilobyte: { name: "كيلوبايت", factor: 8192 },
+                    megabyte: { name: "ميجابايت", factor: 8388608 },
+                    gigabyte: { name: "جيجابايت", factor: 8589934592 },
+                    terabyte: { name: "تيرابايت", factor: 8796093022208 }
+                }
+            },
+            currency: {
+                name: "العملات",
+                units: {
+                    usd: { name: "دولار أمريكي", factor: 1 },
+                    eur: { name: "يورو", factor: 1.07 },
+                    gbp: { name: "جنيه إسترليني", factor: 1.27 },
+                    jpy: { name: "ين ياباني", factor: 0.0068 },
+                    sar: { name: "ريال سعودي", factor: 0.27 },
+                    aed: { name: "درهم إماراتي", factor: 0.27 },
+                    egp: { name: "جنيه مصري", factor: 0.032 }
+                }
+            },
+            energy: {
+                name: "الطاقة",
+                units: {
+                    joule: { name: "جول", factor: 1 },
+                    kilojoule: { name: "كيلوجول", factor: 1000 },
+                    calorie: { name: "سعرة حرارية", factor: 4.184 },
+                    kilocalorie: { name: "كيلوسعرة", factor: 4184 },
+                    kilowattHour: { name: "كيلوواط/ساعة", factor: 3600000 }
+                }
+            }
+        };
+
+        // حالة التطبيق
+        let currentCategory = 'length';
+        let favorites = JSON.parse(localStorage.getItem('unitFavorites')) || [];
+        let history = JSON.parse(localStorage.getItem('unitHistory')) || [];
+
+        // تهيئة التطبيق
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCategoryButtons();
+            loadCategory('length');
+            updateFavorites();
+            updateHistory();
+            
+            // أحداث الإدخال
+            document.getElementById('fromValue').addEventListener('input', convert);
+            document.getElementById('fromUnit').addEventListener('change', convert);
+            document.getElementById('toUnit').addEventListener('change', convert);
+            document.getElementById('swapBtn').addEventListener('click', swapUnits);
+            document.getElementById('addFavorite').addEventListener('click', addToFavorites);
+            document.getElementById('clearHistory').addEventListener('click', clearHistory);
+            
+            // أحداث التحويل السريع
+            document.querySelectorAll('.quick-item').forEach(item => {
+                item.addEventListener('click', handleQuickConvert);
+            });
+        });
+
+        // تهيئة أزرار الفئات
+        function initializeCategoryButtons() {
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    currentCategory = this.dataset.category;
+                    loadCategory(currentCategory);
+                });
+            });
+        }
+
+        // تحميل فئة الوحدات
+        function loadCategory(category) {
+            const categoryData = unitsData[category];
+            const fromUnitSelect = document.getElementById('fromUnit');
+            const toUnitSelect = document.getElementById('toUnit');
+            
+            // تفريغ القوائم
+            fromUnitSelect.innerHTML = '';
+            toUnitSelect.innerHTML = '';
+            
+            // إضافة الخيارات
+            Object.entries(categoryData.units).forEach(([key, unit], index) => {
+                const option1 = document.createElement('option');
+                const option2 = document.createElement('option');
+                
+                option1.value = key;
+                option1.textContent = unit.name;
+                option2.value = key;
+                option2.textContent = unit.name;
+                
+                fromUnitSelect.appendChild(option1);
+                toUnitSelect.appendChild(option2);
+                
+                // تعيين القيم الافتراضية
+                if (index === 0) {
+                    fromUnitSelect.value = key;
+                    document.getElementById('fromUnitName').textContent = unit.name;
+                }
+                if (index === 1 || Object.keys(categoryData.units).length === 1) {
+                    toUnitSelect.value = key;
+                    document.getElementById('toUnitName').textContent = unit.name;
+                }
+            });
+            
+            convert();
+        }
+
+        // عملية التحويل
+        function convert() {
+            const fromValue = parseFloat(document.getElementById('fromValue').value) || 0;
+            const fromUnit = document.getElementById('fromUnit').value;
+            const toUnit = document.getElementById('toUnit').value;
+            const category = unitsData[currentCategory];
+            
+            let result;
+            
+            // التحويل الخاص بدرجة الحرارة
+            if (currentCategory === 'temperature' && category.convert) {
+                result = category.convert(fromValue, fromUnit, toUnit);
+            } else {
+                // التحويل العامل
+                const fromFactor = category.units[fromUnit].factor;
+                const toFactor = category.units[toUnit].factor;
+                result = (fromValue * fromFactor) / toFactor;
+            }
+            
+            // تحديث النتيجة
+            document.getElementById('toValue').value = result.toFixed(6);
+            document.getElementById('resultValue').textContent = result.toFixed(4);
+            document.getElementById('resultText').innerHTML = `
+                ${fromValue} ${category.units[fromUnit].name} = 
+                ${result.toFixed(6)} ${category.units[toUnit].name}
+            `;
+            
+            // تحديث أسماء الوحدات
+            document.getElementById('fromUnitName').textContent = category.units[fromUnit].name;
+            document.getElementById('toUnitName').textContent = category.units[toUnit].name;
+            
+            // إضافة إلى السجل
+            addToHistory(fromValue, fromUnit, toUnit, result);
+        }
+
+        // تبديل الوحدات
+        function swapUnits() {
+            const fromUnit = document.getElementById('fromUnit');
+            const toUnit = document.getElementById('toUnit');
+            const fromValue = document.getElementById('fromValue');
+            const toValue = document.getElementById('toValue');
+            
+            // تبديل القيم
+            [fromUnit.value, toUnit.value] = [toUnit.value, fromUnit.value];
+            fromValue.value = toValue.value;
+            
+            convert();
+        }
+
+        // إضافة إلى المفضلة
+        function addToFavorites() {
+            const fromValue = document.getElementById('fromValue').value;
+            const fromUnit = document.getElementById('fromUnit').value;
+            const toUnit = document.getElementById('toUnit').value;
+            const result = document.getElementById('toValue').value;
+            
+            const favorite = {
+                category: currentCategory,
+                fromValue: fromValue,
+                fromUnit: fromUnit,
+                toUnit: toUnit,
+                result: result,
+                timestamp: new Date().toLocaleString('ar-SA')
+            };
+            
+            favorites.push(favorite);
+            localStorage.setItem('unitFavorites', JSON.stringify(favorites));
+            updateFavorites();
+            
+            // عرض رسالة تأكيد
+            alert('تمت الإضافة إلى المفضلة!');
+        }
+
+        // تحديث قائمة المفضلات
+        function updateFavorites() {
+            const favoritesList = document.getElementById('favoritesList');
+            favoritesList.innerHTML = '';
+            
+            favorites.slice(-5).forEach((fav, index) => {
+                const category = unitsData[fav.category];
+                const favBtn = document.createElement('div');
+                favBtn.className = 'fav-btn';
+                favBtn.innerHTML = `
+                    <i class="fas fa-star" style="color: gold;"></i>
+                    ${fav.fromValue} ${category.units[fav.fromUnit].name} → ${fav.result} ${category.units[fav.toUnit].name}
+                    <i class="fas fa-times" style="margin-right: auto; cursor: pointer;" 
+                       onclick="removeFavorite(${favorites.length - 5 + index})"></i>
+                `;
+                
+                favBtn.addEventListener('click', () => {
+                    loadCategory(fav.category);
+                    document.getElementById('fromValue').value = fav.fromValue;
+                    document.getElementById('fromUnit').value = fav.fromUnit;
+                    document.getElementById('toUnit').value = fav.toUnit;
+                    convert();
+                });
+                
+                favoritesList.appendChild(favBtn);
+            });
+            
+            if (favorites.length === 0) {
+                favoritesList.innerHTML = '<p style="text-align: center; color: #666;">لا توجد مفضلات</p>';
+            }
+        }
+
+        // إزالة من المفضلة
+        function removeFavorite(index) {
+            event.stopPropagation();
+            favorites.splice(index, 1);
+            localStorage.setItem('unitFavorites', JSON.stringify(favorites));
+            updateFavorites();
+        }
+
+        // إضافة إلى السجل
+        function addToHistory(fromValue, fromUnit, toUnit, result) {
+            const conversion = {
+                category: currentCategory,
+                fromValue: fromValue,
+                fromUnit: fromUnit,
+                toUnit: toUnit,
+                result: result,
+                time: new Date().toLocaleTimeString('ar-SA')
+            };
+            
+            history.unshift(conversion);
+            if (history.length > 10) history.pop();
+            
+            localStorage.setItem('unitHistory', JSON.stringify(history));
+            updateHistory();
+        }
+
+        // تحديث السجل
+        function updateHistory() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            history.forEach((item, index) => {
+                const category = unitsData[item.category];
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.innerHTML = `
+                    <div>
+                        <strong>${item.fromValue} ${category.units[item.fromUnit].name}</strong>
+                        → 
+                        <strong>${parseFloat(item.result).toFixed(4)} ${category.units[item.toUnit].name}</strong>
+                    </div>
+                    <div style="color: #666; font-size: 0.9em;">
+                        ${category.name} • ${item.time}
+                    </div>
+                `;
+                
+                historyItem.addEventListener('click', () => {
+                    loadCategory(item.category);
+                    document.getElementById('fromValue').value = item.fromValue;
+                    document.getElementById('fromUnit').value = item.fromUnit;
+                    document.getElementById('toUnit').value = item.toUnit;
+                    convert();
+                });
+                
+                historyList.appendChild(historyItem);
+            });
+            
+            if (history.length === 0) {
+                historyList.innerHTML = '<p style="text-align: center; color: #666;">لا يوجد سجل تحويلات</p>';
+            }
+        }
+
+        // مسح السجل
+        function clearHistory() {
+            if (confirm('هل أنت متأكد من مسح سجل التحويلات؟')) {
+                history = [];
+                localStorage.removeItem('unitHistory');
+                updateHistory();
+            }
+        }
+
+        // التحويل السريع
+        function handleQuickConvert(event) {
+            const quickType = event.currentTarget.dataset.quick;
+            
+            const quickConversions = {
+                'km-mile': { category: 'length', from: '10', fromUnit: 'kilometer', toUnit: 'mile' },
+                'kg-pound': { category: 'weight', from: '1', fromUnit: 'kilogram', toUnit: 'pound' },
+                'liter-gallon': { category: 'volume', from: '1', fromUnit: 'liter', toUnit: 'gallon' },
+                'celsius-fahrenheit': { category: 'temperature', from: '25', fromUnit: 'celsius', toUnit: 'fahrenheit' }
+            };
+            
+            const conv = quickConversions[quickType];
+            if (conv) {
+                // تفعيل الفئة
+                document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+                document.querySelector(`.cat-btn[data-category="${conv.category}"]`).classList.add('active');
+                
+                currentCategory = conv.category;
+                loadCategory(conv.category);
+                
+                // تعيين القيم
+                document.getElementById('fromValue').value = conv.from;
+                document.getElementById('fromUnit').value = conv.fromUnit;
+                document.getElementById('toUnit').value = conv.toUnit;
+                
+                convert();
+            }
+        }
+
+        // دالة لتحويل العملات (باستخدام API)
+        async function updateCurrencyRates() {
+            try {
+                const response = await fetch('https://api.exchangerate-api.com/v4/latest/USD');
+                const data = await response.json();
+                
+                // تحديث عوامل التحويل للعملات
+                if (data.rates) {
+                    unitsData.currency.units.eur.factor = 1 / data.rates.EUR;
+                    unitsData.currency.units.gbp.factor = 1 / data.rates.GBP;
+                    unitsData.currency.units.jpy.factor = 1 / data.rates.JPY;
+                    unitsData.currency.units.sar.factor = 1 / data.rates.SAR;
+                    unitsData.currency.units.aed.factor = 1 / data.rates.AED;
+                    unitsData.currency.units.egp.factor = 1 / data.rates.EGP;
+                }
+            } catch (error) {
+                console.log('استخدام أسعار العملات الافتراضية');
+            }
+        }
+
+        // تحديث أسعار العملات عند تحميل الصفحة
+        updateCurrencyRates();
+    </script>
+</body>
+</html>
